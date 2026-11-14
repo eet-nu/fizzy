@@ -61,6 +61,7 @@ class Account::Import < ApplicationRecord
 
     add_importer_to_all_access_boards
     create_missing_user_settings
+    create_missing_webhook_delinquency_trackers
     reconcile_cards_count
     reconcile_account_storage
 
@@ -85,6 +86,9 @@ class Account::Import < ApplicationRecord
   end
 
   private
+    # Only the Disk service stages the archive on local disk. On S3 the reader
+    # range-requests it and blob contents upload straight back, so there is no
+    # local free space to preflight.
     def ensure_sufficient_storage_space
       return unless path = ZipFile.path_on_disk(file.blob)
 
@@ -134,6 +138,10 @@ class Account::Import < ApplicationRecord
 
     def create_missing_user_settings
       account.users.where.not(role: :system).where.missing(:settings).find_each(&:create_settings!)
+    end
+
+    def create_missing_webhook_delinquency_trackers
+      account.webhooks.where.missing(:delinquency_tracker).find_each(&:create_delinquency_tracker!)
     end
 
     def reconcile_account_storage
