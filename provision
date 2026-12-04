@@ -1,6 +1,6 @@
 #!/usr/bin/env ruby
 
-# Provision a virtual private server for Kamal deployments on Ubuntu 24 LTS.
+# Provision a virtual private server for Kamal deployments on Ubuntu 24.04 or 26.04 LTS.
 #
 # This script relies on SSH keys authentication.
 #
@@ -161,8 +161,8 @@ SETUP_COMMANDS = {
         mkswap /swapfile;
         swapon /swapfile;
         echo "\n/swapfile swap swap defaults 0 0\n" >> /etc/fstab;
-        sysctl vm.swappiness=20;
-        echo "\nvm.swappiness=20\n" >> /etc/sysctl.conf
+        echo "vm.swappiness=20" > /etc/sysctl.d/99-swappiness.conf;
+        sysctl vm.swappiness=20
       else
         echo "Swap file already exists"
       fi
@@ -200,7 +200,7 @@ SETUP_COMMANDS = {
 SSH_COMMANDS = {
   secure_ssh: {
     description: 'Secure SSH',
-    command: <<~SH
+    command: <<~'SH'
       sed -i -e '/^\(#\|\)PasswordAuthentication/s/^.*$/PasswordAuthentication no/' /etc/ssh/sshd_config
       sed -i 's/^#HostKeyAlgorithms .*/HostKeyAlgorithms -ssh-dss/' /etc/ssh/sshd_config
       sed -i 's/^#PubkeyAcceptedKeyTypes .*/PubkeyAcceptedKeyTypes -ssh-dss/' /etc/ssh/sshd_config
