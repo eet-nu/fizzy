@@ -36,7 +36,10 @@ module OauthHelper
     "invalid_scope" => "The app asked for more access than it's allowed.",
     "invalid_target" => "The app asked to connect to something Fizzy doesn't recognize.",
     "access_denied" => "This app can't be connected to your Fizzy account.",
-    "slow_down" => "There have been too many attempts. Wait a minute, then try again."
+    "slow_down" => "There have been too many attempts. Wait a minute, then try again.",
+    # prompt=none, answered on Fizzy when the app's redirect isn't one we send errors to unprompted
+    "login_required" => "The app asked to connect without showing you anything, but you need to sign in first. Connect from the app again and choose to sign in.",
+    "interaction_required" => "The app asked to connect without showing you anything, but connecting needs your approval. Connect from the app again to approve it."
   }
 
   def oauth_error_message(error, message = nil)
@@ -46,6 +49,12 @@ module OauthHelper
   # A name of nothing but direction controls is no name, so it reads as one.
   def oauth_client_self_name(client)
     client.name.to_s.gsub(BIDI_CONTROLS, "").presence || "Unnamed app"
+  end
+
+  # A metadata document client whose host isn't allowlisted: the open tier of
+  # Oauth::ClientMetadata, whose developer we don't know.
+  def oauth_client_unrecognized?(client)
+    client.open_tier?
   end
 
   # Lowercase, as a browser reads it. nil for a callback that stays on this

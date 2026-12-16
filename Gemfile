@@ -17,7 +17,7 @@ gem "turbo-rails", github: "hotwired/turbo-rails", branch: "offline-cache"
 # Deployment and drivers
 gem "bootsnap", require: false
 gem "kamal", require: false
-gem "puma", "~> 8.0"
+gem "puma", "~> 8.1"
 gem "solid_cable", "~> 4.1"
 gem "solid_cache", "~> 1.0"
 gem "solid_queue", "~> 1.7"
@@ -41,6 +41,7 @@ gem "aws-sdk-s3", require: false
 gem "web-push"
 gem "net-http-persistent"
 gem "surfguard", bc: "surfguard" # The SSRF address policy behind webhook and push delivery
+gem "public_suffix" # Registrable domains, for the budgets of metadata document clients nobody allowlisted
 gem "zip_kit"
 gem "mittens"
 gem "useragent", bc: "useragent"
