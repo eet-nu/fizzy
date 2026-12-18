@@ -126,10 +126,15 @@ def create_source(hostname)
   JSON.parse(response.body)['data']
 end
 
-def get_source_token(hostname)
-  source = sources.detect { |source| source.dig("attributes", "name") == hostname }
-  source = create_source(hostname) unless source
-  source.dig("attributes", "token")
+def find_or_create_source(hostname)
+  sources.detect { |source| source.dig("attributes", "name") == hostname } || create_source(hostname)
+end
+
+def vector_config(source)
+  ERB.new(File.read('config/vector.yaml.erb')).result_with_hash(
+    token:          source.dig("attributes", "token"),
+    ingesting_host: source.dig("attributes", "ingesting_host")
+  )
 end
 
 # Server setup commands:
@@ -273,13 +278,14 @@ begin
     Net::SSH.start(host, 'root') do |ssh|
       # Add BetterStack
       hostname = ssh.exec!("hostname").strip
-      source_token = get_source_token(hostname)
+      source = find_or_create_source(hostname)
       run_command ssh, create_group_command("docker")
 
       SETUP_COMMANDS[:install_vector] = {
         description: 'Install vector',
         command: <<~SH
-          curl -sSL https://telemetry.betterstack.com/setup-vector/docker/#{source_token} | bash
+          curl -sSL https://telemetry.betterstack.com/setup-vector/docker/#{source.dig("attributes", "token")} | bash
+          echo #{[vector_config(source)].pack('m0')} | base64 -d > /etc/vector/vector.yaml
           sudo usermod -aG docker vector
           sudo systemctl restart vector
         SH
